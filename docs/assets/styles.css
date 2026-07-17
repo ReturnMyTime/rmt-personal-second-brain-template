@@ -1,0 +1,336 @@
+:root { --paper: #f3efe4; --paper-deep: #e5dcc8; --ink: #17211c; --evergreen: #174c3c; --evergreen-dark: #0d3328; --amber: #d88a1d; --line: #b9ad95; --max: 72rem; }
+
+:root {
+  --accent-ink: #8a4b00;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-body: "Avenir Next", Avenir, "Century Gothic", sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html {
+  scroll-behavior: smooth;
+  background: var(--evergreen-dark);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    linear-gradient(90deg, transparent 0 3.25rem, rgba(23, 76, 60, .12) 3.25rem 3.32rem, transparent 3.32rem),
+    repeating-linear-gradient(0deg, transparent 0 2.75rem, rgba(23, 33, 28, .035) 2.75rem 2.79rem),
+    var(--paper);
+  font-family: "Avenir Next", Avenir, "Century Gothic", sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+a { color: var(--evergreen-dark); text-underline-offset: .2em; }
+a:hover { color: var(--evergreen); }
+
+:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--evergreen-dark);
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: .75rem;
+  left: .75rem;
+  padding: .7rem 1rem;
+  color: var(--paper);
+  background: var(--evergreen-dark);
+  transform: translateY(-180%);
+  transition: transform .18s ease;
+}
+
+.skip-link:focus { transform: translateY(0); }
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 5rem;
+  padding: 1rem max(1.25rem, calc((100vw - var(--max)) / 2));
+  border-bottom: 1px solid rgba(243, 239, 228, .24);
+  color: var(--paper);
+  background: var(--evergreen-dark);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  color: var(--paper);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.wordmark span:first-child {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--amber);
+  color: var(--amber);
+  font-family: "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 1.05rem;
+}
+
+nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem 1.1rem; }
+nav a { min-height: 2.75rem; padding: .62rem .1rem; color: var(--paper-deep); font-size: .78rem; text-decoration: none; }
+nav a:hover { color: var(--amber); }
+
+.top-rule { height: .4rem; background: var(--amber); }
+
+main { width: min(calc(100% - 2.5rem), var(--max)); margin: 0 auto; }
+
+.kicker,
+.eyebrow {
+  margin: 0;
+  color: var(--evergreen);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.kicker { padding-top: 4rem; }
+
+.hero-note {
+  width: min(38rem, 100%);
+  margin: 1rem 0 0 auto;
+  padding-left: 1rem;
+  border-left: 3px solid var(--amber);
+  font-size: .92rem;
+}
+
+h1,
+h2,
+h3 {
+  margin-top: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-weight: 600;
+  line-height: 1.04;
+}
+
+h1 { max-width: 16ch; margin-bottom: 1.5rem; font-size: clamp(3.4rem, 9vw, 7.8rem); letter-spacing: -.055em; }
+h2 { font-size: clamp(2.1rem, 5vw, 4.35rem); letter-spacing: -.035em; }
+h3 { font-size: 1.45rem; }
+
+.install {
+  position: relative;
+  padding: 4rem 0 5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.install > h2,
+.install > p,
+.install > pre,
+.install > h3 { width: min(44rem, 100%); margin-left: auto; }
+
+.install > h2 { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--ink); font-size: 2.2rem; }
+
+.install > ol {
+  margin: 3rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: contract-step;
+}
+
+.install > ol > li {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 1fr) minmax(15rem, 3fr);
+  gap: 1.5rem;
+  padding: 1.35rem 0;
+  border-top: 1px solid var(--line);
+  counter-increment: contract-step;
+}
+
+.install > ol > li::before {
+  content: "0" counter(contract-step);
+  color: var(--accent-ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.install li strong { font-size: 1.12rem; }
+.install li ul { grid-column: 2; margin: .4rem 0 0; padding-left: 1.2rem; }
+
+pre {
+  min-width: 0;
+  max-width: 100%;
+  margin: 1rem 0;
+  padding: 1.1rem 1.25rem;
+  border-left: .35rem solid var(--amber);
+  overflow-x: auto;
+  color: #fffaf0;
+  background: var(--evergreen-dark);
+  font: .9rem/1.6 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  white-space: pre;
+}
+
+code { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+
+.install > p:last-child a,
+.academy-close > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .75rem 1.1rem;
+  color: var(--paper);
+  background: var(--evergreen);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.copy-rail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: -1px 0 0;
+  padding: 1.25rem 0 1.25rem 18%;
+  border-bottom: 1px solid var(--line);
+}
+
+.copy-rail p { margin: 0; font-size: .88rem; }
+.copy-rail p span { display: block; color: var(--evergreen); font-weight: 800; text-transform: uppercase; }
+.copy-status { min-width: 8rem; color: var(--evergreen-dark); font-size: .78rem; font-weight: 700; }
+
+button {
+  min-height: 2.75rem;
+  padding: .7rem 1rem;
+  border: 1px solid var(--evergreen-dark);
+  color: var(--paper);
+  background: var(--evergreen-dark);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover { background: var(--evergreen); }
+
+.field-section {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(3rem, 1fr) minmax(0, 5fr);
+  gap: 2rem;
+  padding: 7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.field-section > *,
+.platform-runbook,
+.platform-runbook > section,
+.boundary-ledger > *,
+.verification-strip > * { min-width: 0; }
+
+.section-folio {
+  position: sticky;
+  top: 2rem;
+  align-self: start;
+  color: var(--accent-ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: clamp(3rem, 7vw, 6rem);
+  line-height: .8;
+}
+
+.section-heading { max-width: 49rem; }
+.section-heading > p:last-child { max-width: 41rem; font-size: 1.08rem; }
+
+.domain-ledger,
+.boundary-ledger,
+.platform-runbook,
+.verification-strip,
+.trouble-ledger { grid-column: 2; }
+
+.domain-ledger { margin: 2rem 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.domain-ledger li { display: grid; grid-template-columns: 3rem minmax(13rem, 1fr) minmax(14rem, 1.2fr); gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--line); }
+.domain-ledger li > span { color: var(--accent-ink); font-weight: 800; }
+.domain-ledger small { color: #39463f; }
+
+.boundary-ledger { display: grid; grid-template-columns: 1fr 1fr; margin-top: 2.5rem; border-top: 2px solid var(--ink); }
+.boundary-ledger > div { padding: 2rem 2rem 1rem 0; }
+.boundary-ledger > div + div { padding-left: 2rem; border-left: 1px solid var(--line); }
+.margin-note { grid-column: 2; max-width: 38rem; margin: 2rem 0 0 auto; padding: 1.2rem; border: 1px solid var(--amber); background: rgba(216, 138, 29, .09); }
+
+.platform-runbook { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2.5rem; }
+.platform-runbook section { padding-top: 1.2rem; border-top: 2px solid var(--ink); }
+
+.verification-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 2rem; background: var(--line); border: 1px solid var(--line); }
+.verification-strip > div { min-width: 0; padding: 1rem; background: var(--paper-deep); }
+.verification-strip span { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.verification-strip pre { font-size: .75rem; }
+
+.trouble-ledger { margin: 2.5rem 0 0; border-top: 2px solid var(--ink); }
+.trouble-ledger div { display: grid; grid-template-columns: minmax(12rem, 1fr) 2fr; gap: 2rem; padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
+.trouble-ledger dt { font-weight: 800; }
+.trouble-ledger dd { margin: 0; }
+
+.academy-close { padding: 6rem max(1.25rem, calc((100vw - var(--max)) / 2)); color: var(--paper); background: var(--evergreen-dark); }
+.academy-close .eyebrow { color: var(--amber); }
+.academy-close h2 { max-width: 14ch; margin: 1rem 0; font-size: clamp(2.8rem, 7vw, 6rem); }
+.academy-close p:not(.eyebrow) { max-width: 38rem; }
+.academy-close > a { margin: 1.5rem 0 4rem; color: var(--evergreen-dark); background: var(--amber); }
+.academy-close small { display: block; padding-top: 1rem; border-top: 1px solid rgba(243, 239, 228, .25); color: var(--paper-deep); }
+
+@keyframes field-reveal {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.install > * { animation: field-reveal .55s both; }
+.install > *:nth-child(2) { animation-delay: .08s; }
+.install > *:nth-child(3) { animation-delay: .16s; }
+.install > *:nth-child(4) { animation-delay: .24s; }
+
+@media (max-width: 48rem) {
+  body { background: repeating-linear-gradient(0deg, transparent 0 2.75rem, rgba(23, 33, 28, .035) 2.75rem 2.79rem), var(--paper); }
+  .masthead { align-items: flex-start; }
+  .masthead nav { display: none; }
+  .hero-note { margin-left: 0; }
+  .install > ol > li { grid-template-columns: 3rem 1fr; }
+  .install li ul { grid-column: 2; }
+  .copy-rail { align-items: stretch; flex-direction: column; padding-left: 0; }
+  .field-section { grid-template-columns: 1fr; gap: 1.5rem; padding: 5rem 0; }
+  .section-folio { position: static; }
+  .domain-ledger,
+  .boundary-ledger,
+  .platform-runbook,
+  .verification-strip,
+  .trouble-ledger,
+  .margin-note { grid-column: 1; }
+  .domain-ledger li { grid-template-columns: 2.5rem 1fr; }
+  .domain-ledger small { grid-column: 2; }
+  .boundary-ledger,
+  .platform-runbook,
+  .verification-strip { grid-template-columns: 1fr; }
+  .boundary-ledger > div + div { padding-left: 0; border-top: 1px solid var(--line); border-left: 0; }
+  .trouble-ledger div { grid-template-columns: 1fr; gap: .35rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+@media print {
+  body { background: #fff; font-size: 10pt; }
+  .masthead nav,
+  .copy-rail,
+  .skip-link { display: none; }
+  .field-section,
+  .install { break-inside: avoid; padding: 2rem 0; }
+  .academy-close { color: var(--ink); background: #fff; }
+}

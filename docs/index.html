@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; font-src 'none'; img-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="A field guide for installing a private, GitHub-only personal second brain.">
+  <title>Personal Second Brain — Get Started</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the field guide</a>
+
+  <header class="masthead">
+    <a class="wordmark" href="#top" aria-label="Return My Time personal second brain home">
+      <span aria-hidden="true">RMT</span>
+      <span>Personal Second Brain</span>
+    </a>
+    <nav aria-label="Field guide sections">
+      <a href="#install-heading">Install</a>
+      <a href="#domain-map">Map</a>
+      <a href="#safety-boundary">Safety</a>
+      <a href="#manual-setup">Manual</a>
+      <a href="#troubleshooting">Help</a>
+    </nav>
+  </header>
+
+  <div class="top-rule" id="top" aria-hidden="true"></div>
+  <main id="main-content">
+    <p class="kicker">Field guide 01 / private knowledge operations</p>
+    <p class="hero-note">No database. No hosted retrieval layer. Just governed Markdown, local safety gates, and a private GitHub repository.</p>
+
+<!-- install:v1:start -->
+<section class="install" aria-labelledby="install-heading">
+  <h1 id="install-heading">Build a private second brain your AI can actually operate.</h1>
+  <h2>Agent-first setup</h2>
+  <p>Copy this prompt into your AI coding agent after cloning your private repository:</p>
+  <pre><code id="agent-install-prompt">
+Set up this repository as my private personal second brain.
+Read README.md and AGENTS.md, confirm GitHub CLI is installed, run gh auth status, and use gh auth login if authentication is required.
+Confirm the GitHub repository is private, run the bootstrap command with my name and slug, then run verification.
+If my preferred name or slug is missing, ask for only my preferred name and slug before running bootstrap.
+Do not add private facts, credentials, raw records, commit, or push. Stop and explain any failed safety gate.
+</code></pre>
+  <ol>
+    <li><strong>Create a private repository</strong><ul>
+      <li>Choose Use this template on GitHub and create a new private repository.</li>
+    </ul></li>
+    <li><strong>Clone your repository</strong><ul>
+      <li>Clone the new private repository, then open its root directory in your AI coding agent.</li>
+    </ul></li>
+    <li><strong>Let your agent bootstrap the brain</strong><ul>
+      <li>Give the copy-ready prompt above to the agent. Provide your preferred name and slug when it asks.</li>
+    </ul></li>
+    <li><strong>Verify before adding knowledge</strong><ul>
+      <li>Run the verification command and require the documented success line before adding knowledge.</li>
+    </ul></li>
+  </ol>
+  <h2>GitHub CLI prerequisite</h2>
+  <p>Install GitHub CLI (<code>gh</code>). Authenticate to GitHub, then confirm the active account:</p>
+  <pre><code>gh auth login
+gh auth status</code></pre>
+  <p><a href="https://github.com/ReturnMyTime/rmt-personal-second-brain-template/generate">Use this template</a> and create the new repository as private.</p>
+  <h2>Bootstrap commands</h2>
+  <h3>macOS or Linux</h3>
+  <pre><code>python3 automation/scripts/bootstrap.py --name &quot;Your Name&quot; --slug your-name</code></pre>
+  <h3>Windows PowerShell</h3>
+  <pre><code>py automation/scripts/bootstrap.py --name &quot;Your Name&quot; --slug your-name</code></pre>
+  <h3>Verify</h3>
+  <pre><code>python3 automation/scripts/verify.py</code></pre>
+  <p>Expected result: <code>OK: personalized private brain passes all verification gates.</code></p>
+  <p><a href="https://www.skool.com/aioperatoracademy?utm_source=github&amp;utm_medium=template&amp;utm_campaign=personal-second-brain">Join AI Operators Academy</a></p>
+</section>
+<!-- install:v1:end -->
+
+    <div class="copy-rail" id="agent-copy-controls" role="group" aria-label="Agent prompt copy controls" hidden>
+      <p><span>Operator shortcut</span> Copy the full prompt, then hand the repository to your coding agent.</p>
+      <button id="copy-agent-prompt" type="button" aria-describedby="agent-copy-status">Copy agent prompt</button>
+      <span class="copy-status" id="agent-copy-status" role="status" aria-live="polite" aria-atomic="true">Copy prompt ready</span>
+    </div>
+
+    <section class="field-section domain-section" id="domain-map" aria-labelledby="domain-heading">
+      <div class="section-folio" aria-hidden="true">02</div>
+      <div class="section-heading">
+        <p class="eyebrow">The terrain</p>
+        <h2 id="domain-heading">Thirteen domains. One durable map.</h2>
+        <p>Each numbered area owns a kind of knowledge. Store a fact once in its authoritative domain, then connect it with governed links.</p>
+      </div>
+      <ol class="domain-ledger">
+        <li><span>00</span><strong>00 Meta</strong><small>Rules, schema, templates, and operating policy</small></li>
+        <li><span>01</span><strong>01 Self</strong><small>Identity, principles, goals, and personal context</small></li>
+        <li><span>02</span><strong>02 Family &amp; Household</strong><small>Shared plans, responsibilities, and household knowledge</small></li>
+        <li><span>03</span><strong>03 Health &amp; Wellness</strong><small>Reviewed knowledge and non-secret care context</small></li>
+        <li><span>04</span><strong>04 Wealth &amp; Family Office</strong><small>Policies, decisions, and secure record pointers</small></li>
+        <li><span>05</span><strong>05 Home &amp; Assets</strong><small>Maintenance knowledge, inventories, and ownership context</small></li>
+        <li><span>06</span><strong>06 Relationships &amp; Community</strong><small>Meaningful connections and community commitments</small></li>
+        <li><span>07</span><strong>07 Business Portfolio</strong><small>Cross-business strategy, governance, and portfolio context</small></li>
+        <li><span>08</span><strong>08 Career &amp; Personal Brand</strong><small>Professional direction, proof, and public positioning</small></li>
+        <li><span>09</span><strong>09 Lifestyle &amp; Experiences</strong><small>Travel, rituals, preferences, and experience planning</small></li>
+        <li><span>10</span><strong>10 Learning &amp; Knowledge</strong><small>Research, mental models, sources, and synthesis</small></li>
+        <li><span>11</span><strong>11 Administration &amp; Readiness</strong><small>Runbooks, continuity plans, and administrative context</small></li>
+        <li><span>12</span><strong>12 Integrations</strong><small>Automation contracts and tool boundaries</small></li>
+      </ol>
+    </section>
+
+    <section class="field-section safety-section" id="safety-boundary" aria-labelledby="safety-heading">
+      <div class="section-folio" aria-hidden="true">03</div>
+      <div class="section-heading">
+        <p class="eyebrow">The red line</p>
+        <h2 id="safety-heading">Git keeps knowledge. Your secure vault keeps secrets.</h2>
+      </div>
+      <div class="boundary-ledger">
+        <div>
+          <h3>Safe in private Git</h3>
+          <p>Reviewed notes, decisions, operating context, evidence citations, and a non-secret secure pointer that tells an authorized person where a protected record lives.</p>
+        </div>
+        <div>
+          <h3>Keep out of Git history</h3>
+          <p>Credentials, private keys, recovery material, government identifiers, account numbers, private contact details, signed documents, and raw health or financial records.</p>
+        </div>
+      </div>
+      <p class="margin-note"><strong>Rule of thumb:</strong> if possession grants access or creates identity risk, store the value in a secure vault—not in a note.</p>
+    </section>
+
+    <section class="field-section manual-section" id="manual-setup" aria-labelledby="manual-heading">
+      <div class="section-folio" aria-hidden="true">04</div>
+      <div class="section-heading">
+        <p class="eyebrow">Manual fallback</p>
+        <h2 id="manual-heading">Manual setup. The same safety contract.</h2>
+        <p>Install GitHub CLI, run <code>gh auth login</code>, and confirm the active account with <code>gh auth status</code>. Create a private repository from the template, clone it, and run the command for your platform from the repository root.</p>
+      </div>
+      <div class="platform-runbook">
+        <section id="mac-linux" aria-labelledby="mac-linux-heading">
+          <h3 id="mac-linux-heading">macOS or Linux</h3>
+          <pre><code>python3 automation/scripts/bootstrap.py --name "Your Name" --slug your-name</code></pre>
+        </section>
+        <section id="windows" aria-labelledby="windows-heading">
+          <h3 id="windows-heading">Windows PowerShell</h3>
+          <pre><code>py automation/scripts/bootstrap.py --name "Your Name" --slug your-name</code></pre>
+        </section>
+      </div>
+      <div class="verification-strip">
+        <div>
+          <span>Verification command</span>
+          <pre><code>python3 automation/scripts/verify.py</code></pre>
+        </div>
+        <div>
+          <span>Required success output</span>
+          <pre><code>OK: personalized private brain passes all verification gates.</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="field-section troubleshoot-section" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+      <div class="section-folio" aria-hidden="true">05</div>
+      <div class="section-heading">
+        <p class="eyebrow">Troubleshooting</p>
+        <h2 id="troubleshooting-heading">Stop at the failed gate. Fix the cause.</h2>
+      </div>
+      <dl class="trouble-ledger">
+        <div><dt>The repository is public</dt><dd>Stop. Change the personalized repository to private before running bootstrap.</dd></div>
+        <div><dt>GitHub CLI or authentication is unavailable</dt><dd>Install <code>gh</code>, run <code>gh auth login</code>, then confirm the active account with <code>gh auth status</code>.</dd></div>
+        <div><dt>Python is not found on Windows</dt><dd>Use the <code>py</code> command shown in the Windows instructions.</dd></div>
+        <div><dt>The slug is rejected</dt><dd>Use lowercase letters and numbers separated by single hyphens.</dd></div>
+        <div><dt>Verification reports an error</dt><dd>Read the named gate, correct the local file, and rerun verification. Never bypass privacy or scope checks.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="academy-close" id="academy">
+    <p class="eyebrow">Continue the practice</p>
+    <h2>Own the system. Operate the agents.</h2>
+    <p>Learn the operating patterns behind useful, durable AI systems with practitioners doing the work.</p>
+    <a href="https://www.skool.com/aioperatoracademy?utm_source=github&amp;utm_medium=template&amp;utm_campaign=personal-second-brain">Join AI Operators Academy <span aria-hidden="true">→</span></a>
+    <small>Return My Time / Personal Second Brain Field Guide</small>
+  </footer>
+</body>
+</html>

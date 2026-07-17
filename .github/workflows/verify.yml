@@ -1,0 +1,35 @@
+name: verify
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Run unit and contract tests
+        run: python -m unittest discover -s automation/tests -v
+      - name: Run adversarial self-tests
+        run: python automation/scripts/verify.py --self-test
+      - name: Run full repository gate
+        run: python automation/scripts/verify.py
+      - name: Run native Windows traversal and transaction smoke
+        if: runner.os == 'Windows'
+        run: >-
+          python -m unittest
+          automation.tests.test_ci_contract.NativeWindowsSmokeTest -v
+      - name: Run the PowerShell bootstrap launcher
+        if: runner.os == 'Windows'
+        run: pwsh -NoProfile -File automation/scripts/bootstrap.ps1 --help

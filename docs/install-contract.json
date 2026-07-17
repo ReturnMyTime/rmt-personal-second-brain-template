@@ -1,0 +1,50 @@
+{
+  "agent_command": "python3 automation/scripts/bootstrap.py --name \"Your Name\" --slug your-name",
+  "agent_prompt": [
+    "Set up this repository as my private personal second brain.",
+    "Read README.md and AGENTS.md, confirm GitHub CLI is installed, run gh auth status, and use gh auth login if authentication is required.",
+    "Confirm the GitHub repository is private, run the bootstrap command with my name and slug, then run verification.",
+    "If my preferred name or slug is missing, ask for only my preferred name and slug before running bootstrap.",
+    "Do not add private facts, credentials, raw records, commit, or push. Stop and explain any failed safety gate."
+  ],
+  "aoa_url": "https://www.skool.com/aioperatoracademy?utm_source=github&utm_medium=template&utm_campaign=personal-second-brain",
+  "headline": "Build a private second brain your AI can actually operate.",
+  "gh_auth_login": "gh auth login",
+  "gh_auth_status": "gh auth status",
+  "steps": [
+    {
+      "id": "create-private",
+      "instructions": [
+        "Choose Use this template on GitHub and create a new private repository."
+      ],
+      "title": "Create a private repository"
+    },
+    {
+      "id": "clone",
+      "instructions": [
+        "Clone the new private repository, then open its root directory in your AI coding agent."
+      ],
+      "title": "Clone your repository"
+    },
+    {
+      "id": "agent-bootstrap",
+      "instructions": [
+        "Give the copy-ready prompt above to the agent. Provide your preferred name and slug when it asks."
+      ],
+      "title": "Let your agent bootstrap the brain"
+    },
+    {
+      "id": "verify",
+      "instructions": [
+        "Run the verification command and require the documented success line before adding knowledge."
+      ],
+      "title": "Verify before adding knowledge"
+    }
+  ],
+  "success_line": "OK: personalized private brain passes all verification gates.",
+  "template_repo": "ReturnMyTime/rmt-personal-second-brain-template",
+  "template_url": "https://github.com/ReturnMyTime/rmt-personal-second-brain-template/generate",
+  "verify_command": "python3 automation/scripts/verify.py",
+  "visibility": "private",
+  "windows_command": "py automation/scripts/bootstrap.py --name \"Your Name\" --slug your-name"
+}
