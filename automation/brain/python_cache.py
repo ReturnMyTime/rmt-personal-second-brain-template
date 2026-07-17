@@ -94,6 +94,16 @@ def is_genuine_python_cache(
     )
     if logical_filename is not None:
         filenames.add(logical_filename)
+    attested_filename = _attested_source_filename(
+        code.co_filename,
+        root,
+        logical_root,
+        relative_source_path,
+        source_path,
+        source_metadata,
+    )
+    if attested_filename is not None:
+        filenames.add(attested_filename)
     for filename in filenames:
         try:
             expected = compile(
@@ -127,24 +137,62 @@ def _logical_source_filename(
         return None
     logical_root = logical_root.absolute()
     logical_source = logical_root.joinpath(*relative_source.parts)
+    return _attested_source_filename(
+        os.fspath(logical_source),
+        canonical_root,
+        logical_root,
+        relative_source,
+        canonical_source,
+        pinned_source_metadata,
+    )
+
+
+def _attested_source_filename(
+    filename: str,
+    canonical_root: Path,
+    logical_root: Path | None,
+    relative_source: Path,
+    canonical_source: Path,
+    pinned_source_metadata: os.stat_result,
+) -> str | None:
+    """Accept an exact code filename only beneath a proven repository root."""
+    if (
+        not filename
+        or any(ord(character) < 32 or ord(character) == 127 for character in filename)
+        or relative_source.is_absolute()
+        or not relative_source.parts
+        or any(part in {"", ".", ".."} for part in relative_source.parts)
+    ):
+        return None
+    candidate = Path(filename)
+    if not candidate.is_absolute():
+        return None
     try:
-        if logical_source.relative_to(logical_root) != relative_source:
-            return None
-        resolved_logical_root = logical_root.resolve(strict=True)
         resolved_canonical_root = canonical_root.resolve(strict=True)
-        if not os.path.samefile(resolved_logical_root, resolved_canonical_root):
-            return None
-        resolved_logical_source = logical_source.resolve(strict=True)
         resolved_canonical_source = canonical_source.resolve(strict=True)
-        resolved_logical_source.relative_to(resolved_logical_root)
         resolved_canonical_source.relative_to(resolved_canonical_root)
-        if not os.path.samefile(resolved_logical_source, resolved_canonical_source):
-            return None
-        if not os.path.samestat(logical_source.stat(), pinned_source_metadata):
-            return None
     except (OSError, RuntimeError, ValueError):
         return None
-    return os.fspath(logical_source)
+    for approved_root in (canonical_root, logical_root):
+        if approved_root is None:
+            continue
+        try:
+            approved_root = approved_root.absolute()
+            if candidate.relative_to(approved_root) != relative_source:
+                continue
+            resolved_approved_root = approved_root.resolve(strict=True)
+            if not os.path.samefile(resolved_approved_root, resolved_canonical_root):
+                continue
+            resolved_candidate = candidate.resolve(strict=True)
+            resolved_candidate.relative_to(resolved_approved_root)
+            if not os.path.samefile(resolved_candidate, resolved_canonical_source):
+                continue
+            if not os.path.samestat(candidate.stat(), pinned_source_metadata):
+                continue
+            return filename
+        except (OSError, RuntimeError, ValueError):
+            continue
+    return None
 
 
 def _same_code_metadata(actual: types.CodeType, expected: types.CodeType) -> bool:

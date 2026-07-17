@@ -2,9 +2,10 @@ import inspect
 import os
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
-from automation.brain import bootstrap_apply, windows_filesystem
+from automation.brain import bootstrap_apply, bootstrap_apply_windows, windows_filesystem
 from automation.brain.windows_snapshot import (
     WindowsFileState,
     read_windows_tracked_files,
@@ -15,6 +16,26 @@ from automation.tests.test_windows_filesystem import FakeBackend, Node, director
 
 
 class WindowsBootstrapTest(unittest.TestCase):
+    def test_directory_locks_ignore_mutable_metadata_for_same_handle_identity(self):
+        expected = HandleInfo((17, b"root-id"), 0x10, 0, 0, 1.0, 100)
+        current = HandleInfo((17, b"root-id"), 0x10, 0, 1, 2.0, 200)
+        lock = SimpleNamespace(
+            handle=object(),
+            info=expected,
+            final_path="C:\\repo",
+        )
+        guard = mock.Mock()
+        guard.stable.return_value = True
+        backend = mock.Mock()
+        backend.info.return_value = current
+        backend.final_path.return_value = "C:\\repo"
+
+        self.assertTrue(
+            bootstrap_apply_windows._locks_stable(
+                Path("C:/repo"), guard, {".": lock}, backend
+            )
+        )
+
     def test_windows_backend_uses_no_share_delete_ctypes_locks(self):
         source = inspect.getsource(windows_filesystem)
         self.assertIn('ctypes.WinDLL("kernel32"', source)

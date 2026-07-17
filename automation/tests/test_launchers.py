@@ -29,6 +29,38 @@ class LauncherTest(unittest.TestCase):
         )
         path.chmod(0o755)
 
+    def fake_powershell_interpreter(self, directory):
+        if os.name != "nt":
+            self.fake_interpreter(directory, "py")
+            return
+        path = Path(directory) / "py.cmd"
+        path.write_text(
+            "@echo off\n"
+            ":log-argument\n"
+            "if \"%~1\"==\"\" goto complete\n"
+            ">>\"%BOOTSTRAP_ARG_LOG%\" echo(%~1\n"
+            "shift\n"
+            "goto log-argument\n"
+            ":complete\n"
+            "exit /b %BOOTSTRAP_FAKE_EXIT%\n",
+            encoding="utf-8",
+        )
+
+    def assert_forwarded(self, log, arguments, *, msys_shell=False):
+        forwarded = log.read_text(encoding="utf-8").splitlines()
+        self.assertEqual("-B", forwarded[0])
+        self.assertEqual(arguments, forwarded[2:])
+        cli_argument = forwarded[1]
+        if msys_shell and os.name == "nt":
+            cli_argument = subprocess.check_output(
+                [
+                    "sh", "-lc", 'cygpath -w -- "$1"',
+                    "normalize-launcher-path", cli_argument,
+                ],
+                text=True,
+            ).strip()
+        self.assertTrue(os.path.samefile(cli_argument, CLI))
+
     def test_bootstrap_launchers_share_one_contract(self):
         shell_text = SHELL.read_text(encoding="utf-8")
         powershell_text = POWERSHELL.read_text(encoding="utf-8")
@@ -91,18 +123,19 @@ class LauncherTest(unittest.TestCase):
                 ["sh", str(SHELL), *arguments], env=environment, capture_output=True
             )
             self.assertEqual(23, result.returncode)
-            self.assertEqual(["-B", str(CLI), *arguments], log.read_text(encoding="utf-8").splitlines())
+            self.assert_forwarded(log, arguments, msys_shell=True)
 
             pwsh = shutil.which("pwsh")
             if pwsh:
-                self.fake_interpreter(directory, "py")
+                log.unlink(missing_ok=True)
+                self.fake_powershell_interpreter(directory)
                 result = subprocess.run(
                     [pwsh, "-NoProfile", "-File", str(POWERSHELL), *arguments],
                     env=environment,
                     capture_output=True,
                 )
                 self.assertEqual(23, result.returncode)
-                self.assertEqual(["-B", str(CLI), *arguments], log.read_text(encoding="utf-8").splitlines())
+                self.assert_forwarded(log, arguments)
 
     def test_cli_prints_only_stable_actionable_failure_categories(self):
         specification = importlib.util.spec_from_file_location(

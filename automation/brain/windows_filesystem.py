@@ -28,13 +28,16 @@ class HandleInfo:
     change_token: int = 0
     stat_device: int | None = None
     stat_inode: int | None = None
+    mtime_ticks: int | None = None
 
     @property
     def st_mode(self) -> int:
         return stat.S_IFDIR if self.is_directory else stat.S_IFREG
 
     @property
-    def st_mtime(self) -> float:
+    def st_mtime(self) -> float | int:
+        if self.mtime_ticks is not None:
+            return self.mtime_ticks // 10_000_000 - 11_644_473_600
         return self.modified
 
     @property
@@ -425,6 +428,7 @@ if os.name == "nt":
                 ticks,
                 basic.volume,
                 stat_inode,
+                ticks,
             )
 
         def final_path(self, handle) -> str:

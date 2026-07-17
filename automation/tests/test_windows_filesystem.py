@@ -112,6 +112,21 @@ class WindowsFilesystemTest(unittest.TestCase):
             )
         )
 
+    def test_handle_info_uses_exact_filetime_seconds_for_cache_headers(self):
+        unix_seconds = 1_780_000_000
+        ticks = (11_644_473_600 + unix_seconds) * 10_000_000 + 9_999_999
+        rounded_modified = ticks / 10_000_000 - 11_644_473_600
+        info = windows.HandleInfo(
+            (17, b"file-id"),
+            0,
+            0,
+            12,
+            rounded_modified,
+            mtime_ticks=ticks,
+        )
+
+        self.assertEqual(unix_seconds, int(info.st_mtime))
+
     def test_root_directory_is_pinned_against_aba_rename(self):
         backend = FakeBackend(
             {"C:\\repo": [directory((1, 1), "C:\\repo")]},

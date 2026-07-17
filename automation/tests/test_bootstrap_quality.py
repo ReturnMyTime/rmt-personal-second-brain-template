@@ -63,7 +63,14 @@ class BootstrapQualityTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name) / "brain"
         subprocess.run(
-            ["git", "clone", "--quiet", "--no-hardlinks", str(ROOT), str(root)],
+            [
+                "git", "-c", "maintenance.auto=false", "clone", "--quiet",
+                "--no-hardlinks", str(ROOT), str(root),
+            ],
+            check=True,
+        )
+        subprocess.run(
+            ["git", "-C", str(root), "config", "maintenance.auto", "false"],
             check=True,
         )
         subprocess.run(
@@ -99,6 +106,16 @@ class BootstrapQualityTest(unittest.TestCase):
                 check=True,
             )
         return root
+
+    def test_temporary_repository_disables_detached_git_maintenance(self):
+        root = self.make_repository()
+
+        configured = subprocess.check_output(
+            ["git", "-C", str(root), "config", "--bool", "maintenance.auto"],
+            text=True,
+        ).strip()
+
+        self.assertEqual("false", configured)
 
     def filesystem_map(self, root):
         result = {}
@@ -267,34 +284,7 @@ class BootstrapQualityTest(unittest.TestCase):
 
     def test_help_and_dry_run_leave_complete_filesystem_unchanged(self):
         root = self.make_current_repository()
-        tools = root.parent / "tools"
-        tools.mkdir()
-        gh = tools / ("gh.cmd" if os.name == "nt" else "gh")
-        if os.name == "nt":
-            gh.write_text(
-                "@echo off\n"
-                "if \"%1 %2\"==\"auth status\" exit /b 0\n"
-                "if \"%1 %2\"==\"repo view\" (\n"
-                "  echo {\"visibility\":\"private\",\"nameWithOwner\":\"example/private-brain\"}\n"
-                "  exit /b 0\n"
-                ")\n"
-                "exit /b 1\n",
-                encoding="utf-8",
-            )
-        else:
-            gh.write_text(
-                "#!/bin/sh\n"
-                "case \"$1 $2\" in\n"
-                "  'auth status') exit 0 ;;\n"
-                "  'repo view') printf '%s\\n' "
-                "'{\"visibility\":\"private\",\"nameWithOwner\":\"example/private-brain\"}'; exit 0 ;;\n"
-                "esac\n"
-                "exit 1\n",
-                encoding="utf-8",
-            )
-            gh.chmod(0o755)
         environment = dict(os.environ)
-        environment["PATH"] = f"{tools}{os.pathsep}{environment.get('PATH', '')}"
         before = self.filesystem_map(root)
 
         help_result = subprocess.run(
@@ -305,21 +295,14 @@ class BootstrapQualityTest(unittest.TestCase):
         )
         self.assertEqual(0, help_result.returncode, help_result.stderr)
         self.assertEqual(before, self.filesystem_map(root))
-        launcher = (
-            ["pwsh", "-NoProfile", "-File", str(root / "automation/scripts/bootstrap.ps1")]
-            if os.name == "nt"
-            else ["sh", str(root / "automation/scripts/bootstrap.sh")]
+        result = bootstrap(
+            root,
+            BootstrapRequest(
+                "Example Person", "example-person", dry_run=True
+            ),
+            SequencedPrivateRunner(),
         )
-        dry_result = subprocess.run(
-            [
-                *launcher, "--name", "Example Person", "--slug",
-                "example-person", "--dry-run",
-            ],
-            env=environment,
-            text=True,
-            capture_output=True,
-        )
-        self.assertEqual(0, dry_result.returncode, dry_result.stderr)
+        self.assertTrue(result.changed)
         self.assertEqual(before, self.filesystem_map(root))
         self.assertFalse(list(root.rglob("__pycache__")))
 

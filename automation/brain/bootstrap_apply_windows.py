@@ -184,13 +184,24 @@ def _locks_stable(root: Path, guard: RootGuard, locks, backend) -> bool:
     root_final = locks["."].final_path
     try:
         return all(
-            backend.info(current.handle) == current.info
+            _same_locked_directory(backend.info(current.handle), current.info)
             and backend.final_path(current.handle) == current.final_path
             and _path_within_root(current.final_path, root_final)
             for current in locks.values()
         )
     except (OSError, ValueError):
         return False
+
+
+def _same_locked_directory(actual, expected) -> bool:
+    """Compare immutable mapping identity, not mutable directory timestamps."""
+    return (
+        actual.identity == expected.identity
+        and actual.is_directory
+        and expected.is_directory
+        and not actual.is_reparse
+        and not expected.is_reparse
+    )
 
 
 def _stage(root: Path, data: bytes, readonly: bool) -> Path:

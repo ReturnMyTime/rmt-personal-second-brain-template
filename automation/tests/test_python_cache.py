@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from automation.brain import python_cache as cache_module
 from automation.brain.privacy import scan_private_data
 from automation.tests.test_privacy import new_repository
 
@@ -26,6 +27,36 @@ def import_from(root: Path, module: str) -> None:
 
 
 class PythonCacheTest(unittest.TestCase):
+    def test_code_filename_attestation_is_confined_to_approved_roots(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            root = base / "repository"
+            root.mkdir()
+            source = root / "ordinary.py"
+            source.write_text("VALUE = 1\n", encoding="utf-8")
+            outside_alias = base / "outside-alias.py"
+            outside_alias.symlink_to(source)
+
+            approved = cache_module._attested_source_filename(
+                str(source),
+                root,
+                None,
+                Path(source.name),
+                source,
+                source.stat(),
+            )
+            rejected = cache_module._attested_source_filename(
+                str(outside_alias),
+                root,
+                None,
+                Path(source.name),
+                source,
+                source.stat(),
+            )
+
+            self.assertEqual(str(source), approved)
+            self.assertIsNone(rejected)
+
     def test_safe_logical_root_alias_cache_is_exempt(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
