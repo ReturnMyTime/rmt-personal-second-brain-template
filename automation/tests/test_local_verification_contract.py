@@ -7,42 +7,26 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-WORKFLOW = ROOT / ".github/workflows/verify.yml"
+WORKFLOWS = ROOT / ".github" / "workflows"
 
 
-class ContinuousIntegrationContractTest(unittest.TestCase):
-    def test_ci_matrix_covers_three_operating_systems(self):
-        workflow = WORKFLOW.read_text(encoding="utf-8")
+class LocalVerificationContractTest(unittest.TestCase):
+    def test_repository_defines_no_github_actions_workflows(self):
+        workflow_files = (
+            sorted(
+                path.relative_to(ROOT).as_posix()
+                for path in WORKFLOWS.rglob("*")
+                if path.is_file()
+            )
+            if WORKFLOWS.is_dir()
+            else []
+        )
 
-        for operating_system in (
-            "ubuntu-latest",
-            "macos-latest",
-            "windows-latest",
-        ):
-            self.assertIn(operating_system, workflow)
-        self.assertIn("actions/checkout@v6", workflow)
-        self.assertIn("fetch-depth: 0", workflow)
-        self.assertIn("actions/setup-python@v6", workflow)
-        self.assertIn('python-version: "3.11"', workflow)
-        self.assertIn("python -m unittest discover -s automation/tests -v", workflow)
-        self.assertIn("python automation/scripts/verify.py --self-test", workflow)
-        self.assertIn("python automation/scripts/verify.py", workflow)
-
-    def test_workflow_uses_no_secrets(self):
-        workflow = WORKFLOW.read_text(encoding="utf-8")
-
-        self.assertNotIn("${{ secrets.", workflow)
-        self.assertIn("permissions:\n  contents: read", workflow)
-
-    def test_windows_job_executes_native_safety_surfaces(self):
-        workflow = WORKFLOW.read_text(encoding="utf-8")
-
-        self.assertIn("automation.tests.test_ci_contract.NativeWindowsSmokeTest", workflow)
-        self.assertIn("pwsh -NoProfile -File automation/scripts/bootstrap.ps1 --help", workflow)
+        self.assertEqual([], workflow_files)
 
 
-@unittest.skipUnless(os.name == "nt", "native Windows CI smoke")
-class NativeWindowsSmokeTest(unittest.TestCase):
+@unittest.skipUnless(os.name == "nt", "native Windows local smoke")
+class NativeWindowsLocalSmokeTest(unittest.TestCase):
     def test_native_windows_traversal_and_transaction(self):
         from automation.brain.bootstrap_apply_windows import apply_windows_transaction
         from automation.brain.bootstrap_files import establish_root

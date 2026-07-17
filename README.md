@@ -110,26 +110,19 @@ Start with an evidence-backed note from `00-meta/_templates/`. Store one authori
 - Verification fails: read the reported gate, correct the local file, and rerun. Do not bypass privacy or scope failures.
 - Install docs drift: run `python3 automation/scripts/render-install-docs.py`, then rerun its `--check` mode.
 
-## Verification and CI
+## Local verification
 
-Run the same full, read-only gate used in CI:
+Run all verification layers locally:
 
 ```sh
+python3 -m unittest discover -s automation/tests -v
+python3 automation/scripts/verify.py --self-test
 python3 automation/scripts/verify.py
 ```
 
-Run isolated adversarial plants for the privacy, graph, managed-agent scope,
-private-remote, and transactional rollback boundaries:
-
-```sh
-python3 automation/scripts/verify.py --self-test
-```
-
-Windows PowerShell users can replace `python3` with `py`. GitHub Actions runs
-the unit suite and full gate on Ubuntu, macOS, and Windows with complete Git
-history. The Windows job also executes native handle-pinned traversal,
-transactional replacement, and the PowerShell bootstrap launcher. CI requires
-no repository secrets.
+Windows users can replace `python3` with `py`. Windows-local native traversal,
+transactional replacement, and PowerShell launcher smoke tests run on Windows
+and skip elsewhere. This repository defines no GitHub Actions CI workflows.
 
 ## Learn to operate AI systems
 
