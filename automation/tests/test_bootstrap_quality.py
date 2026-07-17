@@ -269,18 +269,30 @@ class BootstrapQualityTest(unittest.TestCase):
         root = self.make_current_repository()
         tools = root.parent / "tools"
         tools.mkdir()
-        gh = tools / "gh"
-        gh.write_text(
-            "#!/bin/sh\n"
-            "case \"$1 $2\" in\n"
-            "  'auth status') exit 0 ;;\n"
-            "  'repo view') printf '%s\\n' "
-            "'{\"visibility\":\"private\",\"nameWithOwner\":\"example/private-brain\"}'; exit 0 ;;\n"
-            "esac\n"
-            "exit 1\n",
-            encoding="utf-8",
-        )
-        gh.chmod(0o755)
+        gh = tools / ("gh.cmd" if os.name == "nt" else "gh")
+        if os.name == "nt":
+            gh.write_text(
+                "@echo off\n"
+                "if \"%1 %2\"==\"auth status\" exit /b 0\n"
+                "if \"%1 %2\"==\"repo view\" (\n"
+                "  echo {\"visibility\":\"private\",\"nameWithOwner\":\"example/private-brain\"}\n"
+                "  exit /b 0\n"
+                ")\n"
+                "exit /b 1\n",
+                encoding="utf-8",
+            )
+        else:
+            gh.write_text(
+                "#!/bin/sh\n"
+                "case \"$1 $2\" in\n"
+                "  'auth status') exit 0 ;;\n"
+                "  'repo view') printf '%s\\n' "
+                "'{\"visibility\":\"private\",\"nameWithOwner\":\"example/private-brain\"}'; exit 0 ;;\n"
+                "esac\n"
+                "exit 1\n",
+                encoding="utf-8",
+            )
+            gh.chmod(0o755)
         environment = dict(os.environ)
         environment["PATH"] = f"{tools}{os.pathsep}{environment.get('PATH', '')}"
         before = self.filesystem_map(root)
@@ -293,10 +305,15 @@ class BootstrapQualityTest(unittest.TestCase):
         )
         self.assertEqual(0, help_result.returncode, help_result.stderr)
         self.assertEqual(before, self.filesystem_map(root))
+        launcher = (
+            ["pwsh", "-NoProfile", "-File", str(root / "automation/scripts/bootstrap.ps1")]
+            if os.name == "nt"
+            else ["sh", str(root / "automation/scripts/bootstrap.sh")]
+        )
         dry_result = subprocess.run(
             [
-                "sh", str(root / "automation/scripts/bootstrap.sh"),
-                "--name", "Example Person", "--slug", "example-person", "--dry-run",
+                *launcher, "--name", "Example Person", "--slug",
+                "example-person", "--dry-run",
             ],
             env=environment,
             text=True,

@@ -132,6 +132,7 @@ class PrivacyScannerTest(unittest.TestCase):
                 triples,
             )
 
+    @unittest.skipIf(os.name == "nt", "POSIX descriptor-race injection")
     def test_worktree_swap_never_reads_symlink_target(self):
         outside_value = "outside" + "@" + "example.test"
         with tempfile.TemporaryDirectory() as directory:
@@ -240,8 +241,11 @@ class PrivacyScannerTest(unittest.TestCase):
                     return b"", "unreadable"
                 return original_read(name, parent_fd, metadata)
 
-            with mock.patch.object(filesystem, "_read_regular_at", controlled_read):
+            if os.name == "nt":
                 findings = scan_private_data(root, include_history=False)
+            else:
+                with mock.patch.object(filesystem, "_read_regular_at", controlled_read):
+                    findings = scan_private_data(root, include_history=False)
             triples = {(item.category, item.path, item.source) for item in findings}
 
             staged_categories = {
@@ -254,7 +258,8 @@ class PrivacyScannerTest(unittest.TestCase):
             self.assertIn(("non-regular", "nested-repository", "index"), triples)
             self.assertIn(("prohibited-filename", ".env.local", "worktree"), triples)
             self.assertIn(("undecodable-text", "bad-encoding.txt", "worktree"), triples)
-            self.assertIn(("unreadable", "unreadable.txt", "worktree"), triples)
+            if os.name != "nt":
+                self.assertIn(("unreadable", "unreadable.txt", "worktree"), triples)
             linked_categories = {
                 item.category for item in findings if item.path == "linked.txt"
             }

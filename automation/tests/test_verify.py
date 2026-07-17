@@ -98,20 +98,23 @@ class RepositoryVerificationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_repository(ROOT, "auto")
 
-    def test_nonmutation_detects_untracked_permission_changes(self):
+    def test_nonmutation_detects_untracked_metadata_or_content_changes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "brain"
             repository_copy(root)
             fixture = root / "neutral-untracked.txt"
             fixture.write_text("neutral\n", encoding="utf-8")
 
-            def change_permissions(_root):
-                fixture.chmod(0o600)
+            def mutate_fixture(_root):
+                if os.name == "nt":
+                    fixture.write_text("mutated\n", encoding="utf-8")
+                else:
+                    fixture.chmod(0o600)
                 return []
 
             with mock.patch(
                 "automation.brain.verify.validate_notes",
-                side_effect=change_permissions,
+                side_effect=mutate_fixture,
             ):
                 errors = verify_repository(root, "template")
 

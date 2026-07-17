@@ -1,6 +1,8 @@
+import os
 import unittest
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from types import SimpleNamespace
 
 from automation.brain import windows_filesystem as windows
 from automation.brain.records import Payload
@@ -82,6 +84,34 @@ def scan(backend: FakeBackend):
 
 
 class WindowsFilesystemTest(unittest.TestCase):
+    def test_extended_path_accepts_pathlike_values(self):
+        self.assertEqual(
+            "\\\\?\\C:\\repo\\record.md",
+            windows._extended_path(PureWindowsPath("C:/repo/record.md")),
+        )
+
+    def test_handle_info_exposes_stat_compatible_identity(self):
+        file_id = 0x123456789ABCDEF
+        stat_inode = 0xABCDEF0123456789
+        info = windows.HandleInfo(
+            (17, file_id.to_bytes(16, "little")),
+            0,
+            0,
+            12,
+            1.0,
+            stat_device=23,
+            stat_inode=stat_inode,
+        )
+
+        self.assertEqual(23, info.st_dev)
+        self.assertEqual(stat_inode, info.st_ino)
+        self.assertTrue(
+            os.path.samestat(
+                SimpleNamespace(st_dev=23, st_ino=stat_inode),
+                info,
+            )
+        )
+
     def test_root_directory_is_pinned_against_aba_rename(self):
         backend = FakeBackend(
             {"C:\\repo": [directory((1, 1), "C:\\repo")]},
@@ -152,6 +182,20 @@ class WindowsFilesystemTest(unittest.TestCase):
         payloads = scan(backend)
 
         self.assertEqual(payloads, [Payload("linked", "worktree", b"", "symlink")])
+        self.assertEqual(backend.reads, [])
+
+    def test_unopenable_child_is_reported_without_reading(self):
+        backend = FakeBackend(
+            {"C:\\repo": [directory((1, 1), "C:\\repo")]},
+            {"C:\\repo": ["unreadable.txt"]},
+        )
+
+        payloads = scan(backend)
+
+        self.assertEqual(
+            payloads,
+            [Payload("unreadable.txt", "worktree", b"", "unreadable")],
+        )
         self.assertEqual(backend.reads, [])
 
     def test_child_identity_change_fails_closed_without_reading(self):

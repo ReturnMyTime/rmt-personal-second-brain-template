@@ -188,6 +188,7 @@ class GitIntegrityTest(unittest.TestCase):
 
 
 class FilesystemHardeningTest(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "POSIX descriptor-race injection")
     def test_directory_swap_and_nested_symlink_never_read_external_target(self):
         outside_value = "outside" + "@" + "example.test"
         with tempfile.TemporaryDirectory() as directory:
@@ -263,8 +264,9 @@ class FilesystemHardeningTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             new_repository(root)
-            for name in ("line\nbreak.txt", "tab\tbreak.txt"):
-                (root / name).write_text("ordinary\n", encoding="utf-8")
+            if os.name != "nt":
+                for name in ("line\nbreak.txt", "tab\tbreak.txt"):
+                    (root / name).write_text("ordinary\n", encoding="utf-8")
             object_id = git(
                 root,
                 "hash-object",
@@ -272,8 +274,13 @@ class FilesystemHardeningTest(unittest.TestCase):
                 "--stdin",
                 data=b"ordinary\n",
             ).strip()
-            raw_record = b"100644 " + object_id + b"\tsurrogate-\xff.txt\0"
-            git(root, "update-index", "-z", "--index-info", data=raw_record)
+            raw_records = b"".join(
+                (
+                    b"100644 " + object_id + b"\tline\nbreak-index.txt\0",
+                    b"100644 " + object_id + b"\tsurrogate-\xff.txt\0",
+                )
+            )
+            git(root, "update-index", "-z", "--index-info", data=raw_records)
 
             first = scan_private_data(root, include_history=False)
             second = scan_private_data(root, include_history=False)

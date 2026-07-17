@@ -3,7 +3,6 @@ import contextlib
 import importlib.util
 import io
 import shutil
-import stat
 import subprocess
 import sys
 import tempfile
@@ -41,8 +40,21 @@ class LauncherTest(unittest.TestCase):
         self.assertIn("@args", powershell_text)
         self.assertLess(powershell_text.index("Get-Command py"), powershell_text.index("Get-Command python"))
         self.assertIn("exit $LASTEXITCODE", powershell_text)
-        self.assertTrue(SHELL.stat().st_mode & stat.S_IXUSR)
-        self.assertTrue(CLI.stat().st_mode & stat.S_IXUSR)
+        launcher_paths = tuple(
+            path.relative_to(ROOT).as_posix() for path in (SHELL, CLI)
+        )
+        index_modes = {
+            line.split("\t", 1)[1]: line.split(" ", 1)[0]
+            for line in subprocess.check_output(
+                [
+                    "git", "-C", str(ROOT), "ls-files", "--stage", "--",
+                    *launcher_paths,
+                ],
+                text=True,
+            ).splitlines()
+        }
+        for path in launcher_paths:
+            self.assertEqual("100755", index_modes[path])
 
         help_result = subprocess.run(
             [sys.executable, str(CLI), "--help"], text=True, capture_output=True

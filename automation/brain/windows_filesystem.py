@@ -26,6 +26,8 @@ class HandleInfo:
     size: int
     modified: float
     change_token: int = 0
+    stat_device: int | None = None
+    stat_inode: int | None = None
 
     @property
     def st_mode(self) -> int:
@@ -34,6 +36,21 @@ class HandleInfo:
     @property
     def st_mtime(self) -> float:
         return self.modified
+
+    @property
+    def st_dev(self) -> int:
+        return self.identity[0] if self.stat_device is None else self.stat_device
+
+    @property
+    def st_ino(self) -> int:
+        if self.stat_inode is not None:
+            return self.stat_inode
+        file_id = self.identity[1]
+        return (
+            int.from_bytes(file_id, "little")
+            if isinstance(file_id, bytes)
+            else file_id
+        )
 
     @property
     def is_directory(self) -> bool:
@@ -398,8 +415,16 @@ if os.name == "nt":
             ticks = basic.write.low | basic.write.high << 32
             modified = ticks / 10_000_000 - 11_644_473_600
             identity = (identifier.volume, bytes(identifier.file_id.identifier))
+            stat_inode = basic.index_low | basic.index_high << 32
             return HandleInfo(
-                identity, tagged.attributes, tagged.tag, size, modified, ticks
+                identity,
+                tagged.attributes,
+                tagged.tag,
+                size,
+                modified,
+                ticks,
+                basic.volume,
+                stat_inode,
             )
 
         def final_path(self, handle) -> str:
@@ -437,7 +462,8 @@ if os.name == "nt":
                 _kernel32.CloseHandle(handle)
 
 
-def _extended_path(path: str) -> str:
+def _extended_path(path: str | os.PathLike[str]) -> str:
+    path = os.fspath(path)
     if path.startswith("\\\\?\\"):
         return path
     if path.startswith("\\\\"):

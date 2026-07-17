@@ -178,7 +178,10 @@ class FrontmatterTest(unittest.TestCase):
         self.write(".worktrees/local/note.md", "not a note")
         self.write(".git/internal.md", "not a note")
 
-        self.assertEqual(sorted(included), governed_markdown(self.root))
+        self.assertEqual(
+            sorted(included, key=lambda path: path.relative_to(self.root).as_posix()),
+            governed_markdown(self.root),
+        )
 
     def test_exact_runtime_artifacts_are_not_governed(self):
         self.write("AGENTS.md", "runtime instructions")
@@ -188,7 +191,10 @@ class FrontmatterTest(unittest.TestCase):
             self.write("docs/guide.md", note("guide")),
         ]
 
-        self.assertEqual(sorted(included), governed_markdown(self.root))
+        self.assertEqual(
+            sorted(included, key=lambda path: path.relative_to(self.root).as_posix()),
+            governed_markdown(self.root),
+        )
 
     def test_malformed_single_quoted_scalar_fails_closed(self):
         self.write(
