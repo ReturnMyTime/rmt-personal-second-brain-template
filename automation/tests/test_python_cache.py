@@ -27,6 +27,38 @@ def import_from(root: Path, module: str) -> None:
 
 
 class PythonCacheTest(unittest.TestCase):
+    def test_native_dot_relative_filename_is_an_exact_lexical_candidate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "ordinary.py"
+            source_data = b"VALUE = 1\n"
+            source.write_bytes(source_data)
+            import_from(root, "ordinary")
+            cache = Path(importlib.util.cache_from_source(str(source)))
+            header = cache.read_bytes()[:16]
+            code = compile(
+                source_data,
+                ".\\ordinary.py",
+                "exec",
+                dont_inherit=True,
+                optimize=0,
+            )
+            data = header + marshal.dumps(code)
+
+            with mock.patch.object(cache_module.os, "sep", "\\"):
+                accepted = cache_module.is_genuine_python_cache(
+                    root,
+                    cache.relative_to(root).as_posix(),
+                    data,
+                    lambda relative: (
+                        (source_data, source.stat())
+                        if relative == source.name
+                        else None
+                    ),
+                )
+
+            self.assertTrue(accepted)
+
     def test_code_filename_attestation_is_confined_to_approved_roots(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
@@ -53,7 +85,6 @@ class PythonCacheTest(unittest.TestCase):
                 source,
                 source.stat(),
             )
-
             self.assertEqual(str(source), approved)
             self.assertIsNone(rejected)
 
@@ -198,9 +229,14 @@ class PythonCacheTest(unittest.TestCase):
 
             self.assertTrue(all(cache.is_file() for cache in caches))
             for cache in caches:
-                self.assertFalse(
-                    any(item.path == cache.relative_to(root).as_posix() for item in findings)
-                )
+                with self.subTest(cache=cache.relative_to(root).as_posix()):
+                    self.assertFalse(
+                        any(
+                            item.path == cache.relative_to(root).as_posix()
+                            for item in findings
+                        ),
+                        [(item.category, item.path, item.source) for item in findings],
+                    )
             self.assertIn(("email", "sensitive_module.py", "worktree"), triples)
             self.assertNotIn(planted_value, repr(findings))
 

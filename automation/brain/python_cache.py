@@ -83,8 +83,13 @@ def is_genuine_python_cache(
         os.fspath(relative_source_path),
         relative_source_path.as_posix(),
     }
-    if not relative_source_path.is_absolute() and ".." not in relative_source_path.parts:
+    if (
+        not relative_source_path.is_absolute()
+        and relative_source_path.parts
+        and all(part not in {"", ".", ".."} for part in relative_source_path.parts)
+    ):
         filenames.add("./" + relative_source_path.as_posix())
+        filenames.add("." + os.sep + os.fspath(relative_source_path))
     logical_filename = _logical_source_filename(
         root,
         logical_root,

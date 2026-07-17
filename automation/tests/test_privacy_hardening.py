@@ -303,7 +303,8 @@ class FilesystemHardeningTest(unittest.TestCase):
             second = scan_fixture()
 
             unsafe = [item for item in first if item.category == "unsafe-path"]
-            self.assertGreaterEqual(len(unsafe), 2)
+            expected_sources = {"index"} if os.name == "nt" else {"index", "worktree"}
+            self.assertEqual(expected_sources, {item.source for item in unsafe})
             self.assertTrue(all(item.path == "<redacted-path>" for item in unsafe))
             self.assertEqual(first, second)
             self.assertNotIn("line\nbreak", repr(first))

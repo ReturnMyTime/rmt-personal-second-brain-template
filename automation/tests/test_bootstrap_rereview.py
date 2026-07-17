@@ -19,7 +19,14 @@ class BootstrapRereviewTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name) / "brain"
         subprocess.run(
-            ["git", "clone", "--quiet", "--no-hardlinks", str(ROOT), str(root)],
+            [
+                "git", "-c", "maintenance.auto=false", "clone", "--quiet",
+                "--no-hardlinks", str(ROOT), str(root),
+            ],
+            check=True,
+        )
+        subprocess.run(
+            ["git", "-C", str(root), "config", "maintenance.auto", "false"],
             check=True,
         )
         return root
