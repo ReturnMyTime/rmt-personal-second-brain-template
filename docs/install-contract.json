@@ -7,7 +7,7 @@
     "If my preferred name or slug is missing, ask for only my preferred name and slug before running bootstrap.",
     "Do not add private facts, credentials, raw records, commit, or push. Stop and explain any failed safety gate."
   ],
-  "aoa_url": "https://www.skool.com/aioperatoracademy?utm_source=github&utm_medium=template&utm_campaign=personal-second-brain",
+  "aoa_url": "https://aoa.community/",
   "headline": "Build a private second brain your AI can actually operate.",
   "gh_auth_login": "gh auth login",
   "gh_auth_status": "gh auth status",
@@ -42,6 +42,7 @@
     }
   ],
   "success_line": "OK: personalized private brain passes all verification gates.",
+  "repository_url": "https://github.com/ReturnMyTime/rmt-personal-second-brain-template",
   "template_repo": "ReturnMyTime/rmt-personal-second-brain-template",
   "template_url": "https://github.com/ReturnMyTime/rmt-personal-second-brain-template/generate",
   "verify_command": "python3 automation/scripts/verify.py",

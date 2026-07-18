@@ -23,10 +23,8 @@ from automation.tests.test_repository_contract import EXPECTED_MIT_LICENSE
 
 ROOT = Path(__file__).resolve().parents[2]
 DENYLIST_VARIABLE = "PRIVATE_SOURCE_DENYLIST"
-AOA_URL = (
-    "https://www.skool.com/aioperatoracademy?"
-    "utm_source=github&utm_medium=template&utm_campaign=personal-second-brain"
-)
+AOA_URL = "https://aoa.community/"
+REPOSITORY_URL = "https://github.com/ReturnMyTime/rmt-personal-second-brain-template"
 EXPECTED_DOMAINS = tuple(
     "00-meta 01-self 02-family-household 03-health-wellness 04-wealth-family-office "
     "05-home-assets 06-relationships-community 07-business-portfolio "
@@ -85,9 +83,12 @@ def release_acceptance_errors(root: Path) -> list[str]:
         links = _LinkCollector()
         links.feed(page)
         if AOA_URL not in readme or AOA_URL not in links.links:
-            errors.append("cta: direct AI Operators Academy link required")
+            errors.append("cta: AI Operators Academy route required")
+        if REPOSITORY_URL not in readme or REPOSITORY_URL not in links.links:
+            errors.append("cta: repository homepage link required")
     except (OSError, UnicodeError):
-        errors.append("cta: direct AI Operators Academy link required")
+        errors.append("cta: AI Operators Academy route required")
+        errors.append("cta: repository homepage link required")
 
     if _git(root, "check-ignore", "-q", "docs/superpowers/probe.md").returncode:
         errors.append("hygiene: docs/superpowers must be ignored")

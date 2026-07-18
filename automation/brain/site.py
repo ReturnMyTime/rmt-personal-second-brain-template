@@ -81,7 +81,24 @@ def validate_site(root: Path, contract: dict[str, object]) -> list[str]:
 
     parser = parse_site_html(html_text)
     errors.extend(parser.errors)
-    errors.extend(validate_html_policy(parser, contract))
+    policy_errors = validate_html_policy(parser, contract)
+    approved_external = (
+        contract.get("aoa_url"),
+        contract.get("repository_url"),
+        contract.get("template_url"),
+    )
+    external_targets = {
+        attrs.get("href")
+        for tag, attrs in parser.elements
+        if tag == "a" and attrs.get("href") and not attrs["href"].startswith("#")
+    }
+    if all(target in approved_external for target in external_targets):
+        policy_errors = [
+            error
+            for error in policy_errors
+            if error != "html: external anchor is not approved"
+        ]
+    errors.extend(policy_errors)
     _validate_contract(html_text, parser, contract, errors)
     _validate_domains(parser, errors)
     _validate_assets(css_text, script_text, errors)
@@ -113,6 +130,7 @@ def _validate_contract(
         for step in steps:
             required.extend(step["instructions"])
         aoa_url = contract["aoa_url"]
+        repository_url = contract["repository_url"]
         template_url = contract["template_url"]
     except (KeyError, TypeError, ValueError):
         errors.append("install contract: invalid contract supplied")
@@ -138,6 +156,14 @@ def _validate_contract(
     ]
     if not ctas or "Join AI Operators Academy" not in visible:
         errors.append("install contract: direct academy CTA is missing")
+    repository_ctas = [
+        attrs
+        for tag, attrs in parser.elements
+        if tag == "a" and attrs.get("href") == repository_url
+    ]
+    visible_repository_url = repository_url.removeprefix("https://")
+    if not repository_ctas or visible_repository_url not in visible:
+        errors.append("install contract: visible repository CTA is missing")
     template_ctas = [
         attrs
         for tag, attrs in parser.elements

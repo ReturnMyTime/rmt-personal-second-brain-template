@@ -18,13 +18,14 @@ FIXED_VALUES = {
     "headline": "Build a private second brain your AI can actually operate.",
     "template_repo": "ReturnMyTime/rmt-personal-second-brain-template",
     "template_url": "https://github.com/ReturnMyTime/rmt-personal-second-brain-template/generate",
+    "repository_url": "https://github.com/ReturnMyTime/rmt-personal-second-brain-template",
     "visibility": "private",
     "gh_auth_login": "gh auth login",
     "gh_auth_status": "gh auth status",
     "agent_command": 'python3 automation/scripts/bootstrap.py --name "Your Name" --slug your-name',
     "windows_command": 'py automation/scripts/bootstrap.py --name "Your Name" --slug your-name',
     "verify_command": "python3 automation/scripts/verify.py",
-    "aoa_url": "https://www.skool.com/aioperatoracademy?utm_source=github&utm_medium=template&utm_campaign=personal-second-brain",
+    "aoa_url": "https://aoa.community/",
     "success_line": "OK: personalized private brain passes all verification gates.",
 }
 CONTRACT_KEYS = frozenset({*FIXED_VALUES, "agent_prompt", "steps"})
@@ -66,6 +67,8 @@ def render_readme_install(contract: dict[str, object]) -> str:
     _validate_loaded_contract(contract)
     lines = [
         f"# {contract['headline']}",
+        "",
+        f"Install the free private knowledge base: [github.com/ReturnMyTime/rmt-personal-second-brain-template]({contract['repository_url']})",
         "",
         "## Agent-first setup",
         "",
@@ -131,6 +134,7 @@ def render_html_install(contract: dict[str, object]) -> str:
     lines = [
         '<section class="install" aria-labelledby="install-heading">',
         f'  <h1 id="install-heading">{escape(contract["headline"])}</h1>',
+        f'  <p class="repository-cta">Install the free private knowledge base: <a href="{escape(contract["repository_url"])}">github.com/ReturnMyTime/rmt-personal-second-brain-template</a></p>',
         "  <h2>Agent-first setup</h2>",
         "  <p>Copy this prompt into your AI coding agent after cloning your private repository:</p>",
         '  <pre><code id="agent-install-prompt">',

@@ -14,6 +14,8 @@ tags: [installation, personal-knowledge, template]
 <!-- install:v1:start -->
 # Build a private second brain your AI can actually operate.
 
+Install the free private knowledge base: [github.com/ReturnMyTime/rmt-personal-second-brain-template](https://github.com/ReturnMyTime/rmt-personal-second-brain-template)
+
 ## Agent-first setup
 
 Copy this prompt into your AI coding agent after cloning your private repository:
@@ -73,7 +75,7 @@ python3 automation/scripts/verify.py
 
 Expected result: `OK: personalized private brain passes all verification gates.`
 
-Want guided practice? [Join AI Operators Academy](https://www.skool.com/aioperatoracademy?utm_source=github&utm_medium=template&utm_campaign=personal-second-brain).
+Want guided practice? [Join AI Operators Academy](https://aoa.community/).
 <!-- install:v1:end -->
 
 ## What you get
@@ -126,4 +128,4 @@ and skip elsewhere. This repository defines no GitHub Actions CI workflows.
 
 ## Learn to operate AI systems
 
-Want guided implementation, operating patterns, and a community of practitioners? [Join AI Operators Academy](https://www.skool.com/aioperatoracademy?utm_source=github&utm_medium=template&utm_campaign=personal-second-brain).
+Want guided implementation, operating patterns, and a community of practitioners? [Join AI Operators Academy](https://aoa.community/).

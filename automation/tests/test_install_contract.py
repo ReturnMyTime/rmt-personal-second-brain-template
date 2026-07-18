@@ -56,6 +56,10 @@ class InstallContractTest(unittest.TestCase):
             "https://github.com/ReturnMyTime/rmt-personal-second-brain-template/generate",
             contract["template_url"],
         )
+        self.assertEqual(
+            "https://github.com/ReturnMyTime/rmt-personal-second-brain-template",
+            contract["repository_url"],
+        )
         self.assertEqual("gh auth login", contract["gh_auth_login"])
         self.assertEqual("gh auth status", contract["gh_auth_status"])
         self.assertEqual(
@@ -70,7 +74,7 @@ class InstallContractTest(unittest.TestCase):
             "python3 automation/scripts/verify.py", contract["verify_command"]
         )
         self.assertEqual(
-            "https://www.skool.com/aioperatoracademy?utm_source=github&utm_medium=template&utm_campaign=personal-second-brain",
+            "https://aoa.community/",
             contract["aoa_url"],
         )
         self.assertEqual(
@@ -113,6 +117,7 @@ class InstallContractTest(unittest.TestCase):
             contract["windows_command"],
             contract["verify_command"],
             contract["aoa_url"],
+            contract["repository_url"],
             contract["template_url"],
             contract["gh_auth_login"],
             contract["gh_auth_status"],

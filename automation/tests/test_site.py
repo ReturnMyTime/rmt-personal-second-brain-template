@@ -26,6 +26,7 @@ DOMAINS = (
 )
 CSP = "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; font-src 'none'; img-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
 TEMPLATE_URL = "https://github.com/ReturnMyTime/rmt-personal-second-brain-template/generate"
+REPOSITORY_URL = "https://github.com/ReturnMyTime/rmt-personal-second-brain-template"
 
 
 class PageProbe(HTMLParser):
@@ -114,6 +115,22 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(
             any("Join AI Operators Academy" in text for text in probe.text)
         )
+
+    def test_pages_has_visible_repository_homepage_cta(self):
+        contract = load_install_contract(ROOT)
+        probe = page_probe()
+        repository_url = contract.get("repository_url")
+        errors = []
+        if repository_url != REPOSITORY_URL:
+            errors.append("install contract: repository_url is missing")
+        if not any(
+            tag == "a" and attrs.get("href") == repository_url
+            for tag, attrs in probe.tags
+        ):
+            errors.append("pages: repository homepage link is missing")
+        if "Install the free private knowledge base" not in " ".join(probe.text):
+            errors.append("pages: visible repository CTA is missing")
+        self.assertEqual([], errors)
 
     def test_pages_has_visible_direct_use_template_cta_without_javascript(self):
         contract = load_install_contract(ROOT)
