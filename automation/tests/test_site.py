@@ -164,6 +164,30 @@ class SiteTest(unittest.TestCase):
                 self.assertIn("install contract: direct template CTA is missing", errors)
                 self.assertEqual(sorted(errors), errors)
 
+    def test_site_rejects_missing_or_redirected_repository_cta(self):
+        contract = load_install_contract(ROOT)
+        for replacement in ("#top", "https://example.test/"):
+            with self.subTest(
+                replacement=replacement
+            ), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                shutil.copytree(ROOT / "docs", root / "docs")
+                page = root / "docs/index.html"
+                page.write_text(
+                    page.read_text(encoding="utf-8").replace(
+                        REPOSITORY_URL, replacement, 1
+                    ),
+                    encoding="utf-8",
+                )
+                errors = validate_site(root, contract)
+                self.assertIn(
+                    "install contract: visible repository CTA is missing",
+                    errors,
+                )
+                if replacement == "https://example.test/":
+                    self.assertIn("html: external anchor is not approved", errors)
+                self.assertEqual(sorted(errors), errors)
+
     def test_pages_has_no_tracking_or_forms(self):
         probe = page_probe()
         self.assertFalse(any(tag == "form" for tag, _ in probe.tags))

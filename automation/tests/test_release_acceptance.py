@@ -25,6 +25,15 @@ ROOT = Path(__file__).resolve().parents[2]
 DENYLIST_VARIABLE = "PRIVATE_SOURCE_DENYLIST"
 AOA_URL = "https://aoa.community/"
 REPOSITORY_URL = "https://github.com/ReturnMyTime/rmt-personal-second-brain-template"
+STALE_AOA_URL = "".join(
+    (
+        "https://www.",
+        "skool.com/aioperatoracademy",
+        "?utm_source=github",
+        "&utm_medium=template",
+        "&utm_campaign=personal-second-brain",
+    )
+)
 EXPECTED_DOMAINS = tuple(
     "00-meta 01-self 02-family-household 03-health-wellness 04-wealth-family-office "
     "05-home-assets 06-relationships-community 07-business-portfolio "
@@ -90,6 +99,19 @@ def release_acceptance_errors(root: Path) -> list[str]:
         errors.append("cta: AI Operators Academy route required")
         errors.append("cta: repository homepage link required")
 
+    stale_scan = _git(
+        root,
+        "grep",
+        "-F",
+        "-q",
+        "-e",
+        STALE_AOA_URL,
+        "--",
+        ".",
+    )
+    if stale_scan.returncode != 1:
+        errors.append("cta: stale AI Operators Academy route prohibited")
+
     if _git(root, "check-ignore", "-q", "docs/superpowers/probe.md").returncode:
         errors.append("hygiene: docs/superpowers must be ignored")
     tracked = _git(root, "ls-files", "-z", "--", "docs/superpowers")
@@ -122,7 +144,7 @@ def _git(root: Path, *arguments: str) -> subprocess.CompletedProcess[bytes]:
             check=False,
         )
     except OSError:
-        return subprocess.CompletedProcess([], 1, b"", b"")
+        return subprocess.CompletedProcess([], 2, b"", b"")
 
 
 def _initialize_repository(root: Path) -> None:
@@ -168,6 +190,47 @@ class ReleaseAcceptanceTest(unittest.TestCase):
 
     def test_release_acceptance_contract(self):
         self.assertEqual([], release_acceptance_errors(ROOT))
+
+    def test_release_acceptance_rejects_stale_academy_footer_route(self):
+        with tempfile.TemporaryDirectory(prefix="release-stale-cta-") as directory:
+            root = Path(directory) / "repository"
+            subprocess.run(
+                [
+                    "git",
+                    "-c",
+                    "maintenance.auto=false",
+                    "clone",
+                    "--quiet",
+                    "--no-hardlinks",
+                    os.fspath(ROOT),
+                    os.fspath(root),
+                ],
+                check=True,
+            )
+            readme = root / "README.md"
+            before, current, after = readme.read_text(encoding="utf-8").rpartition(
+                AOA_URL
+            )
+            self.assertEqual(AOA_URL, current)
+            readme.write_text(before + STALE_AOA_URL + after, encoding="utf-8")
+
+            errors = release_acceptance_errors(root)
+
+            self.assertIn("cta: stale AI Operators Academy route prohibited", errors)
+            self.assertNotIn("cta: AI Operators Academy route required", errors)
+
+    def test_release_acceptance_fails_closed_when_stale_route_scan_fails(self):
+        real_git = _git
+
+        def fail_stale_scan(root, *arguments):
+            if arguments[:3] == ("grep", "-F", "-q"):
+                return subprocess.CompletedProcess([], 2, b"", b"")
+            return real_git(root, *arguments)
+
+        with mock.patch(f"{__name__}._git", side_effect=fail_stale_scan):
+            errors = release_acceptance_errors(ROOT)
+
+        self.assertIn("cta: stale AI Operators Academy route prohibited", errors)
 
     def test_synthetic_external_denylist_covers_every_snapshot_without_disclosure(self):
         with tempfile.TemporaryDirectory(prefix="release-acceptance-") as directory:

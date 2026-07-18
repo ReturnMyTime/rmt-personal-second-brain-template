@@ -317,7 +317,11 @@ def _validate_resources(
     if not isinstance(approved_template, str):
         errors.append("html: approved template link is unavailable")
         approved_template = ""
-    approved_external = {approved_aoa, approved_template}
+    approved_repository = contract.get("repository_url")
+    if not isinstance(approved_repository, str):
+        errors.append("html: approved repository link is unavailable")
+        approved_repository = ""
+    approved_external = {approved_aoa, approved_repository, approved_template}
     for tag, attrs in parser.elements:
         resource_names = set(attrs) & RESOURCE_ATTRIBUTES
         if resource_names and tag not in {"a", "link", "script"}:

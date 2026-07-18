@@ -81,24 +81,7 @@ def validate_site(root: Path, contract: dict[str, object]) -> list[str]:
 
     parser = parse_site_html(html_text)
     errors.extend(parser.errors)
-    policy_errors = validate_html_policy(parser, contract)
-    approved_external = (
-        contract.get("aoa_url"),
-        contract.get("repository_url"),
-        contract.get("template_url"),
-    )
-    external_targets = {
-        attrs.get("href")
-        for tag, attrs in parser.elements
-        if tag == "a" and attrs.get("href") and not attrs["href"].startswith("#")
-    }
-    if all(target in approved_external for target in external_targets):
-        policy_errors = [
-            error
-            for error in policy_errors
-            if error != "html: external anchor is not approved"
-        ]
-    errors.extend(policy_errors)
+    errors.extend(validate_html_policy(parser, contract))
     _validate_contract(html_text, parser, contract, errors)
     _validate_domains(parser, errors)
     _validate_assets(css_text, script_text, errors)
